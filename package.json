@@ -37,7 +37,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "typeorm-mcp": "./dist/cli/index.js"
+    "typeorm-mcp": "dist/cli/index.js"
   },
   "files": [
     "dist",
