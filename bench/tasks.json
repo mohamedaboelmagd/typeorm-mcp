@@ -1,0 +1,161 @@
+{
+  "database": "postgres",
+  "tasks": [
+    {
+      "id": "t1-copies-on-loan",
+      "question": "For each library, how many of the copies it owns are on loan right now (borrowed and not yet returned)? Include libraries with none. Return the library name and the count.",
+      "tests": [
+        "column name from a custom @JoinColumn (owner_library_id)",
+        "the copy's owning library, not the desk's library",
+        "LEFT JOIN to keep zero rows"
+      ],
+      "reference": "SELECT l.name, COUNT(DISTINCT lo.copy_id) AS on_loan FROM libraries l LEFT JOIN copies c ON c.owner_library_id = l.id LEFT JOIN loans lo ON lo.copy_id = c.id AND lo.returned_at IS NULL GROUP BY l.id, l.name",
+      "traps": {
+        "desk library instead of owner": "SELECT l.name, COUNT(*) FROM loans lo JOIN staff s ON s.id = lo.issued_by_id JOIN libraries l ON l.id = s.library_id WHERE lo.returned_at IS NULL GROUP BY l.name"
+      },
+      "set": "basic"
+    },
+    {
+      "id": "t2-reserved-titles",
+      "question": "List the titles of books written by the author 'Laila Hassan' that have at least one open reservation (status waiting or ready) for pickup at 'Heliopolis Library'. Leave out books withdrawn from the catalogue. Each title once.",
+      "tests": [
+        "many-to-many junction columns (books_id, authors_id)",
+        "nullable pickup library",
+        "soft-deleted books (withdrawn_at)",
+        "duplicates from several reservations"
+      ],
+      "reference": "SELECT DISTINCT b.title FROM books b JOIN book_authors ba ON ba.books_id = b.id JOIN authors a ON a.id = ba.authors_id JOIN reservations r ON r.book_id = b.id JOIN libraries l ON l.id = r.pickup_library_id WHERE a.full_name = 'Laila Hassan' AND l.name = 'Heliopolis Library' AND r.status IN ('waiting', 'ready') AND b.withdrawn_at IS NULL",
+      "traps": {
+        "forgets soft delete": "SELECT DISTINCT b.title FROM books b JOIN book_authors ba ON ba.books_id = b.id JOIN authors a ON a.id = ba.authors_id JOIN reservations r ON r.book_id = b.id JOIN libraries l ON l.id = r.pickup_library_id WHERE a.full_name = 'Laila Hassan' AND l.name = 'Heliopolis Library' AND r.status IN ('waiting', 'ready')"
+      },
+      "set": "basic"
+    },
+    {
+      "id": "t3-fine-balance",
+      "question": "For each member who is not deleted, what is their outstanding fine balance: the total of their fines that were not waived, minus the payments made toward those fines? A fine belongs to the member of the loan it was issued on. Only include members whose balance is above zero. Return the member's card number and the balance.",
+      "tests": [
+        "fan-out: a fine can have several payments",
+        "payments with no fine are membership fees",
+        "fine -> loan -> member path",
+        "soft-deleted members"
+      ],
+      "reference": "WITH paid AS (SELECT fine_id, SUM(amount) AS paid FROM payments WHERE fine_id IS NOT NULL GROUP BY fine_id) SELECT m.card_number, SUM(f.amount - COALESCE(p.paid, 0)) AS balance FROM fines f JOIN loans lo ON lo.id = f.loan_id JOIN members m ON m.id = lo.member_id LEFT JOIN paid p ON p.fine_id = f.id WHERE NOT f.waived AND m.deleted_at IS NULL GROUP BY m.card_number HAVING SUM(f.amount - COALESCE(p.paid, 0)) > 0",
+      "traps": {
+        "sums fines across payment rows": "SELECT m.card_number, SUM(f.amount) - COALESCE(SUM(p.amount), 0) AS balance FROM fines f JOIN loans lo ON lo.id = f.loan_id JOIN members m ON m.id = lo.member_id LEFT JOIN payments p ON p.fine_id = f.id WHERE NOT f.waived AND m.deleted_at IS NULL GROUP BY m.card_number HAVING SUM(f.amount) - COALESCE(SUM(p.amount), 0) > 0",
+        "subtracts membership fees": "SELECT m.card_number, (SELECT COALESCE(SUM(f.amount),0) FROM fines f JOIN loans lo ON lo.id = f.loan_id WHERE lo.member_id = m.id AND NOT f.waived) - (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.member_id = m.id) AS balance FROM members m WHERE m.deleted_at IS NULL AND (SELECT COALESCE(SUM(f.amount),0) FROM fines f JOIN loans lo ON lo.id = f.loan_id WHERE lo.member_id = m.id AND NOT f.waived) - (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.member_id = m.id) > 0"
+      },
+      "set": "basic"
+    },
+    {
+      "id": "t4-never-borrowed-home",
+      "question": "Which active members (status active and not deleted) who have a home library have borrowed at least once, but never a copy owned by their home library? Return their card numbers.",
+      "tests": [
+        "two routes from a loan to a library (copy owner vs issuing staff)",
+        "nullable home library",
+        "anti-join"
+      ],
+      "reference": "SELECT m.card_number FROM members m WHERE m.status = 'active' AND m.deleted_at IS NULL AND m.home_library_id IS NOT NULL AND EXISTS (SELECT 1 FROM loans lo WHERE lo.member_id = m.id) AND NOT EXISTS (SELECT 1 FROM loans lo JOIN copies c ON c.id = lo.copy_id WHERE lo.member_id = m.id AND c.owner_library_id = m.home_library_id)",
+      "traps": {
+        "issuing desk instead of copy owner": "SELECT m.card_number FROM members m WHERE m.status = 'active' AND m.deleted_at IS NULL AND m.home_library_id IS NOT NULL AND EXISTS (SELECT 1 FROM loans lo WHERE lo.member_id = m.id) AND NOT EXISTS (SELECT 1 FROM loans lo JOIN staff s ON s.id = lo.issued_by_id WHERE lo.member_id = m.id AND s.library_id = m.home_library_id)"
+      },
+      "set": "basic"
+    },
+    {
+      "id": "t5-genre-ratings",
+      "question": "Average review rating per genre, counting only reviews that are not hidden, on books that are still in the catalogue. Treat each genre on its own (no roll-up into parent genres). Only genres with at least 3 such reviews. Return the genre name and the average rounded to 2 decimals.",
+      "tests": [
+        "second many-to-many junction (book_genres)",
+        "two soft-delete columns (reviews.deleted_at, books.withdrawn_at)"
+      ],
+      "reference": "SELECT g.name, ROUND(AVG(r.rating)::numeric, 2) AS avg_rating FROM genres g JOIN book_genres bg ON bg.genres_id = g.id JOIN books b ON b.id = bg.books_id AND b.withdrawn_at IS NULL JOIN reviews r ON r.book_id = b.id AND r.deleted_at IS NULL GROUP BY g.id, g.name HAVING COUNT(r.id) >= 3",
+      "traps": {
+        "keeps hidden reviews": "SELECT g.name, ROUND(AVG(r.rating)::numeric, 2) FROM genres g JOIN book_genres bg ON bg.genres_id = g.id JOIN books b ON b.id = bg.books_id AND b.withdrawn_at IS NULL JOIN reviews r ON r.book_id = b.id GROUP BY g.id, g.name HAVING COUNT(r.id) >= 3"
+      },
+      "set": "basic"
+    },
+    {
+      "id": "t6-subject-loans",
+      "set": "hard",
+      "question": "For each top-level subject (a subject with no parent), how many loans were made of copies of books filed under that subject or under any subject below it, at any depth? Count every loan, including loans of books that were later withdrawn. Include top-level subjects with no loans. Return the subject label and the count.",
+      "tests": [
+        "a closure-table tree (subjects_closure, id_ancestor / id_descendant) or a recursive query",
+        "subtrees deeper than two levels",
+        "the book's subject column from a custom @JoinColumn (subject_ref)",
+        "LEFT JOIN to keep zero rows"
+      ],
+      "reference": "SELECT s.label, COUNT(lo.id) FROM subjects s LEFT JOIN subjects_closure sc ON sc.id_ancestor = s.id LEFT JOIN books b ON b.subject_ref = sc.id_descendant LEFT JOIN copies c ON c.book_id = b.id LEFT JOIN loans lo ON lo.copy_id = c.id WHERE s.parent_id IS NULL GROUP BY s.id, s.label",
+      "traps": {
+        "only books filed directly under the top-level subject": "SELECT s.label, COUNT(lo.id) FROM subjects s LEFT JOIN books b ON b.subject_ref = s.id LEFT JOIN copies c ON c.book_id = b.id LEFT JOIN loans lo ON lo.copy_id = c.id WHERE s.parent_id IS NULL GROUP BY s.id, s.label",
+        "only one level below": "SELECT s.label, COUNT(lo.id) FROM subjects s LEFT JOIN subjects ch ON ch.id = s.id OR ch.parent_id = s.id LEFT JOIN books b ON b.subject_ref = ch.id LEFT JOIN copies c ON c.book_id = b.id LEFT JOIN loans lo ON lo.copy_id = c.id WHERE s.parent_id IS NULL GROUP BY s.id, s.label"
+      }
+    },
+    {
+      "id": "t7-workshop-bookings",
+      "set": "hard",
+      "question": "For each library that hosts at least one workshop that is not cancelled, how many different members are booked on, or attended, those workshops? Count only workshops (not reading clubs, author talks or other programs) and only the library that hosts them, not a partner library. Include such libraries with 0. Return the library name and the count.",
+      "tests": [
+        "single-table inheritance: the discriminator column (kind) and its default value, the class name 'Workshop'",
+        "host vs partner library",
+        "registration statuses",
+        "COUNT(DISTINCT) and LEFT JOIN"
+      ],
+      "reference": "SELECT l.name, COUNT(DISTINCT r.member_id) FROM programs p JOIN libraries l ON l.id = p.host_id LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status IN ('booked', 'attended') WHERE p.kind = 'Workshop' AND p.status <> 'cancelled' GROUP BY l.id, l.name",
+      "traps": {
+        "lower-case discriminator": "SELECT l.name, COUNT(DISTINCT r.member_id) FROM programs p JOIN libraries l ON l.id = p.host_id LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status IN ('booked', 'attended') WHERE p.kind = 'workshop' AND p.status <> 'cancelled' GROUP BY l.id, l.name",
+        "host or partner": "SELECT l.name, COUNT(DISTINCT r.member_id) FROM programs p JOIN libraries l ON l.id = p.host_id OR l.id = p.partner_id LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status IN ('booked', 'attended') WHERE p.kind = 'Workshop' AND p.status <> 'cancelled' GROUP BY l.id, l.name",
+        "drops libraries with no bookings": "SELECT l.name, COUNT(DISTINCT r.member_id) FROM programs p JOIN libraries l ON l.id = p.host_id JOIN program_registrations r ON r.program_id = p.id AND r.status IN ('booked', 'attended') WHERE p.kind = 'Workshop' AND p.status <> 'cancelled' GROUP BY l.id, l.name"
+      },
+      "alsoAccepted": {
+        "leaves out soft-deleted members": "SELECT l.name, COUNT(DISTINCT m.id) FROM programs p JOIN libraries l ON l.id = p.host_id LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status IN ('booked', 'attended') LEFT JOIN members m ON m.id = r.member_id AND m.deleted_at IS NULL WHERE p.kind = 'Workshop' AND p.status <> 'cancelled' GROUP BY l.id, l.name"
+      }
+    },
+    {
+      "id": "t8-suspended-referrers",
+      "set": "hard",
+      "question": "List the card number and contact phone of every member who was referred by a member who is currently suspended. Leave out deleted members, on either side.",
+      "tests": [
+        "a self-referencing foreign key on a non-primary column (referrer_card -> card_number)",
+        "an embedded with a prefix (contact_phone)",
+        "soft deletes on both sides of a self-join"
+      ],
+      "reference": "SELECT m.card_number, m.contact_phone FROM members m JOIN members r ON r.card_number = m.referrer_card WHERE r.status = 'suspended' AND m.deleted_at IS NULL AND r.deleted_at IS NULL",
+      "traps": {
+        "keeps deleted members": "SELECT m.card_number, m.contact_phone FROM members m JOIN members r ON r.card_number = m.referrer_card WHERE r.status = 'suspended'",
+        "suspended member instead of referrer": "SELECT m.card_number, m.contact_phone FROM members m JOIN members r ON r.card_number = m.referrer_card WHERE m.status = 'suspended' AND m.deleted_at IS NULL AND r.deleted_at IS NULL"
+      }
+    },
+    {
+      "id": "t9-talk-audience",
+      "set": "hard",
+      "question": "For each author who has spoken at an author talk that has already taken place (status done), how many different members attended those talks (registration marked as attended)? Include such authors with 0. Return the author's full name and the count.",
+      "tests": [
+        "a relation that exists only on one subtype (AuthorTalk.speaker -> speaker_id)",
+        "the discriminator value 'AuthorTalk'",
+        "program and registration statuses",
+        "LEFT JOIN to keep zero rows"
+      ],
+      "reference": "SELECT a.full_name, COUNT(DISTINCT r.member_id) FROM authors a JOIN programs p ON p.speaker_id = a.id AND p.kind = 'AuthorTalk' AND p.status = 'done' LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status = 'attended' GROUP BY a.id, a.full_name",
+      "traps": {
+        "any talk status": "SELECT a.full_name, COUNT(DISTINCT r.member_id) FROM authors a JOIN programs p ON p.speaker_id = a.id AND p.kind = 'AuthorTalk' LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status = 'attended' GROUP BY a.id, a.full_name",
+        "drops authors with no attendees": "SELECT a.full_name, COUNT(DISTINCT r.member_id) FROM authors a JOIN programs p ON p.speaker_id = a.id AND p.kind = 'AuthorTalk' AND p.status = 'done' JOIN program_registrations r ON r.program_id = p.id AND r.status = 'attended' GROUP BY a.id, a.full_name"
+      },
+      "alsoAccepted": {
+        "leaves out soft-deleted members": "SELECT a.full_name, COUNT(DISTINCT m.id) FROM authors a JOIN programs p ON p.speaker_id = a.id AND p.kind = 'AuthorTalk' AND p.status = 'done' LEFT JOIN program_registrations r ON r.program_id = p.id AND r.status = 'attended' LEFT JOIN members m ON m.id = r.member_id AND m.deleted_at IS NULL GROUP BY a.id, a.full_name"
+      }
+    },
+    {
+      "id": "t10-big-collections",
+      "set": "hard",
+      "question": "For each library that owns more than 45 copies, return the library name, the number of copies it owns, and the city in its postal address.",
+      "tests": [
+        "a @VirtualColumn (copyCount) that is not a real column",
+        "an embedded with a prefix (postal_city) next to a plain city column",
+        "the owning library's custom @JoinColumn (owner_library_id)"
+      ],
+      "reference": "SELECT l.name, COUNT(c.id), l.postal_city FROM libraries l JOIN copies c ON c.owner_library_id = l.id GROUP BY l.id, l.name, l.postal_city HAVING COUNT(c.id) > 45",
+      "traps": {
+        "plain city column": "SELECT l.name, COUNT(c.id), l.city FROM libraries l JOIN copies c ON c.owner_library_id = l.id GROUP BY l.id, l.name, l.city HAVING COUNT(c.id) > 45"
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "name": "typeorm-mcp",
+  "version": "0.1.0",
+  "description": "Give AI coding agents an accurate map of your TypeORM entities and how they join — from an offline schema snapshot, with no database connection.",
+  "license": "MIT",
+  "author": "Mohamed Abo Elmagd",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohamedaboelmagd/typeorm-mcp.git"
+  },
+  "keywords": [
+    "typeorm",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "cursor",
+    "ai-agents",
+    "schema",
+    "entities",
+    "relations",
+    "join-path",
+    "nestjs",
+    "postgres",
+    "mysql"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "typeorm-mcp": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "example:snapshot": "node dist/cli/index.js snapshot -d examples/library/src/data-source.ts -o examples/library/typeorm-schema.json",
+    "prepublishOnly": "npm run build && npm test",
+    "bench:db": "node bench/generate-schema.mjs && node bench/generate-seed.mjs",
+    "bench:selftest": "node bench/selftest.mjs",
+    "bench:run": "npm run build && node bench/run.mjs",
+    "bench:check": "node bench/check.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "typeorm": "^0.3.17 || ^1"
+  },
+  "peerDependenciesMeta": {
+    "typeorm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "ts-node": "^10.9.2",
+    "@types/node": "^26.6.12",
+    "vitest": "^5.1.2",
+    "pg": "^8.23.1",
+    "mysql2": "^3.27.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "typeorm": "^0.3.31",
+    "reflect-metadata": "^0.2.2"
+  }
+}

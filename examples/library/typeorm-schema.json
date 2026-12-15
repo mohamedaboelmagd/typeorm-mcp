@@ -1,0 +1,2969 @@
+{
+  "format": "typeorm-mcp-snapshot",
+  "formatVersion": 1,
+  "generatedAt": "2026-12-15T21:02:24.545Z",
+  "generator": {
+    "name": "typeorm-mcp",
+    "version": "0.1.0"
+  },
+  "typeormVersion": "0.3.31",
+  "databaseType": "postgres",
+  "source": "data-source-file",
+  "entities": [
+    {
+      "name": "Author",
+      "tableName": "authors",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": "uuid"
+        },
+        {
+          "propertyPath": "fullName",
+          "databaseName": "full_name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "bornYear",
+          "databaseName": "born_year",
+          "type": "smallint",
+          "nullable": true,
+          "primary": false
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "books",
+          "kind": "many-to-many",
+          "target": "Book",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [],
+          "inverseProperty": "authors",
+          "junction": {
+            "table": "book_authors",
+            "entity": "book_authors",
+            "ownerColumns": [
+              {
+                "column": "books_id",
+                "referencedColumn": "id"
+              }
+            ],
+            "inverseColumns": [
+              {
+                "column": "authors_id",
+                "referencedColumn": "id"
+              }
+            ]
+          }
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "AuthorTalk",
+      "tableName": "programs",
+      "tableType": "entity-child",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "title",
+          "databaseName": "title",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "startsAt",
+          "databaseName": "starts_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "scheduled",
+            "done",
+            "cancelled"
+          ],
+          "default": "scheduled"
+        },
+        {
+          "propertyPath": "kind",
+          "databaseName": "kind",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "20"
+        },
+        {
+          "propertyPath": "createdBy.id",
+          "databaseName": "created_by_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "createdBy"
+          }
+        },
+        {
+          "propertyPath": "host.id",
+          "databaseName": "host_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "host"
+          }
+        },
+        {
+          "propertyPath": "partner.id",
+          "databaseName": "partner_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "partner"
+          }
+        },
+        {
+          "propertyPath": "currentBook.id",
+          "databaseName": "current_book_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "currentBook"
+          }
+        },
+        {
+          "propertyPath": "speaker.id",
+          "databaseName": "speaker_id",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Author",
+            "column": "id",
+            "relation": "speaker"
+          }
+        },
+        {
+          "propertyPath": "venue.room",
+          "databaseName": "room",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "40"
+        },
+        {
+          "propertyPath": "venue.seats",
+          "databaseName": "seats",
+          "type": "smallint",
+          "nullable": false,
+          "primary": false
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "createdBy",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "created_by_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "host",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "host_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "partner",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "partner_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "registrations",
+          "kind": "one-to-many",
+          "target": "Registration",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "program_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "program"
+        },
+        {
+          "propertyName": "speaker",
+          "kind": "many-to-one",
+          "target": "Author",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "speaker_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": [],
+      "inheritance": {
+        "pattern": "STI",
+        "parent": "Program",
+        "discriminatorColumn": "kind",
+        "discriminatorValue": "AuthorTalk"
+      }
+    },
+    {
+      "name": "Book",
+      "tableName": "books",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "isbn",
+          "databaseName": "isbn",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "13",
+          "unique": true
+        },
+        {
+          "propertyPath": "title",
+          "databaseName": "title",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "300"
+        },
+        {
+          "propertyPath": "publishedYear",
+          "databaseName": "published_year",
+          "type": "smallint",
+          "nullable": true,
+          "primary": false
+        },
+        {
+          "propertyPath": "withdrawnAt",
+          "databaseName": "withdrawn_at",
+          "type": "timestamp without time zone",
+          "nullable": true,
+          "primary": false,
+          "special": "deleteDate"
+        },
+        {
+          "propertyPath": "publisher.id",
+          "databaseName": "publisher_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Publisher",
+            "column": "id",
+            "relation": "publisher"
+          }
+        },
+        {
+          "propertyPath": "subject.id",
+          "databaseName": "subject_ref",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Subject",
+            "column": "id",
+            "relation": "subject"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "publisher",
+          "kind": "many-to-one",
+          "target": "Publisher",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "publisher_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "books"
+        },
+        {
+          "propertyName": "subject",
+          "kind": "many-to-one",
+          "target": "Subject",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "subject_ref",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "authors",
+          "kind": "many-to-many",
+          "target": "Author",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [],
+          "inverseProperty": "books",
+          "junction": {
+            "table": "book_authors",
+            "entity": "book_authors",
+            "ownerColumns": [
+              {
+                "column": "books_id",
+                "referencedColumn": "id"
+              }
+            ],
+            "inverseColumns": [
+              {
+                "column": "authors_id",
+                "referencedColumn": "id"
+              }
+            ]
+          }
+        },
+        {
+          "propertyName": "genres",
+          "kind": "many-to-many",
+          "target": "Genre",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [],
+          "junction": {
+            "table": "book_genres",
+            "entity": "book_genres",
+            "ownerColumns": [
+              {
+                "column": "books_id",
+                "referencedColumn": "id"
+              }
+            ],
+            "inverseColumns": [
+              {
+                "column": "genres_id",
+                "referencedColumn": "id"
+              }
+            ]
+          }
+        },
+        {
+          "propertyName": "copies",
+          "kind": "one-to-many",
+          "target": "Copy",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "book_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "book"
+        },
+        {
+          "propertyName": "reviews",
+          "kind": "one-to-many",
+          "target": "Review",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "book_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "book"
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "UQ_54337dc30d9bb2c3fadebc69094",
+          "columns": [
+            "isbn"
+          ]
+        }
+      ],
+      "softDeleteColumn": "withdrawn_at"
+    },
+    {
+      "name": "book_authors",
+      "tableName": "book_authors",
+      "tableType": "junction",
+      "isJunction": true,
+      "primaryKey": [
+        "books_id",
+        "authors_id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "books_id",
+          "databaseName": "books_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "authors"
+          }
+        },
+        {
+          "propertyPath": "authors_id",
+          "databaseName": "authors_id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Author",
+            "column": "id",
+            "relation": "authors"
+          }
+        }
+      ],
+      "relations": [],
+      "indices": [
+        {
+          "name": "IDX_ff0dcfa92a404fd0cd3f7d87d3",
+          "columns": [
+            "books_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "IDX_90f3be4bac7731855e9acaf57f",
+          "columns": [
+            "authors_id"
+          ],
+          "unique": false
+        }
+      ],
+      "uniques": []
+    },
+    {
+      "name": "book_genres",
+      "tableName": "book_genres",
+      "tableType": "junction",
+      "isJunction": true,
+      "primaryKey": [
+        "books_id",
+        "genres_id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "books_id",
+          "databaseName": "books_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "genres"
+          }
+        },
+        {
+          "propertyPath": "genres_id",
+          "databaseName": "genres_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Genre",
+            "column": "id",
+            "relation": "genres"
+          }
+        }
+      ],
+      "relations": [],
+      "indices": [
+        {
+          "name": "IDX_cd3468c6dfb36698a8613fa140",
+          "columns": [
+            "books_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "IDX_a14ed2509ba95a4f9e4bae19ff",
+          "columns": [
+            "genres_id"
+          ],
+          "unique": false
+        }
+      ],
+      "uniques": []
+    },
+    {
+      "name": "Copy",
+      "tableName": "copies",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "barcode",
+          "databaseName": "barcode",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "20",
+          "unique": true
+        },
+        {
+          "propertyPath": "condition",
+          "databaseName": "condition",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "new",
+            "good",
+            "worn",
+            "damaged"
+          ],
+          "default": "good"
+        },
+        {
+          "propertyPath": "acquiredAt",
+          "databaseName": "acquired_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "book.id",
+          "databaseName": "book_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "book"
+          }
+        },
+        {
+          "propertyPath": "library.id",
+          "databaseName": "owner_library_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "library"
+          }
+        },
+        {
+          "propertyPath": "shelf.libraryId",
+          "databaseName": "shelf_library_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Shelf",
+            "column": "library_id",
+            "relation": "shelf"
+          }
+        },
+        {
+          "propertyPath": "shelf.code",
+          "databaseName": "shelf_code",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "16",
+          "references": {
+            "entity": "Shelf",
+            "column": "code",
+            "relation": "shelf"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "book",
+          "kind": "many-to-one",
+          "target": "Book",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "book_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "copies"
+        },
+        {
+          "propertyName": "library",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "owner_library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "copies"
+        },
+        {
+          "propertyName": "shelf",
+          "kind": "many-to-one",
+          "target": "Shelf",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "shelf_library_id",
+              "referencedColumn": "library_id"
+            },
+            {
+              "column": "shelf_code",
+              "referencedColumn": "code"
+            }
+          ]
+        },
+        {
+          "propertyName": "loans",
+          "kind": "one-to-many",
+          "target": "Loan",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "copy_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "copy"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_e9df4df882c718df0c28e728ba",
+          "columns": [
+            "owner_library_id",
+            "condition"
+          ],
+          "unique": false
+        }
+      ],
+      "uniques": [
+        {
+          "name": "UQ_738666775042d63902d2e8a0303",
+          "columns": [
+            "barcode"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fine",
+      "tableName": "fines",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "amount",
+          "databaseName": "amount",
+          "type": "numeric",
+          "nullable": false,
+          "primary": false,
+          "precision": 10,
+          "scale": 2
+        },
+        {
+          "propertyPath": "reason",
+          "databaseName": "reason",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "overdue",
+            "damage",
+            "lost"
+          ]
+        },
+        {
+          "propertyPath": "issuedAt",
+          "databaseName": "issued_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "waived",
+          "databaseName": "waived",
+          "type": "boolean",
+          "nullable": false,
+          "primary": false,
+          "default": "false"
+        },
+        {
+          "propertyPath": "loan.id",
+          "databaseName": "loan_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Loan",
+            "column": "id",
+            "relation": "loan"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "loan",
+          "kind": "many-to-one",
+          "target": "Loan",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "loan_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "fines"
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Genre",
+      "tableName": "genres",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "name",
+          "databaseName": "name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "80",
+          "unique": true
+        },
+        {
+          "propertyPath": "parent.id",
+          "databaseName": "parent_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Genre",
+            "column": "id",
+            "relation": "parent"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "parent",
+          "kind": "many-to-one",
+          "target": "Genre",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "parent_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "children"
+        },
+        {
+          "propertyName": "children",
+          "kind": "one-to-many",
+          "target": "Genre",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "parent_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "parent"
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "UQ_f105f8230a83b86a346427de94d",
+          "columns": [
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Library",
+      "tableName": "libraries",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "name",
+          "databaseName": "name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "120"
+        },
+        {
+          "propertyPath": "city",
+          "databaseName": "city",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "80"
+        },
+        {
+          "propertyPath": "openedOn",
+          "databaseName": "opened_on",
+          "type": "date",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "copyCount",
+          "databaseName": "copy_count",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "virtual": true
+        },
+        {
+          "propertyPath": "postal.street",
+          "databaseName": "postal_street",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "120"
+        },
+        {
+          "propertyPath": "postal.city",
+          "databaseName": "postal_city",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "80"
+        },
+        {
+          "propertyPath": "postal.postcode",
+          "databaseName": "postal_postcode",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "10"
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "shelves",
+          "kind": "one-to-many",
+          "target": "Shelf",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "library"
+        },
+        {
+          "propertyName": "copies",
+          "kind": "one-to-many",
+          "target": "Copy",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "owner_library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "library"
+        },
+        {
+          "propertyName": "staff",
+          "kind": "one-to-many",
+          "target": "Staff",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "library"
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Loan",
+      "tableName": "loans",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "loanedAt",
+          "databaseName": "loaned_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "dueAt",
+          "databaseName": "due_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "returnedAt",
+          "databaseName": "returned_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "primary": false
+        },
+        {
+          "propertyPath": "copy.id",
+          "databaseName": "copy_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Copy",
+            "column": "id",
+            "relation": "copy"
+          }
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        },
+        {
+          "propertyPath": "issuedBy.id",
+          "databaseName": "issued_by_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "issuedBy"
+          }
+        },
+        {
+          "propertyPath": "returnedTo.id",
+          "databaseName": "returned_to_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "returnedTo"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "copy",
+          "kind": "many-to-one",
+          "target": "Copy",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "copy_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "loans"
+        },
+        {
+          "propertyName": "member",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "loans"
+        },
+        {
+          "propertyName": "issuedBy",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "issued_by_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "returnedTo",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "returned_to_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "fines",
+          "kind": "one-to-many",
+          "target": "Fine",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "loan_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "loan"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_3dca75f9b8e6038a6032856a04",
+          "columns": [
+            "member_id",
+            "returned_at"
+          ],
+          "unique": false
+        }
+      ],
+      "uniques": []
+    },
+    {
+      "name": "Member",
+      "tableName": "members",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "cardNumber",
+          "databaseName": "card_number",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "12",
+          "unique": true
+        },
+        {
+          "propertyPath": "fullName",
+          "databaseName": "display_name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "email",
+          "databaseName": "email",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "254",
+          "unique": true
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "active",
+            "suspended",
+            "expired"
+          ],
+          "default": "active"
+        },
+        {
+          "propertyPath": "joinedAt",
+          "databaseName": "joined_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "deletedAt",
+          "databaseName": "deleted_at",
+          "type": "timestamp without time zone",
+          "nullable": true,
+          "primary": false,
+          "special": "deleteDate"
+        },
+        {
+          "propertyPath": "homeLibrary.id",
+          "databaseName": "home_library_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "homeLibrary"
+          }
+        },
+        {
+          "propertyPath": "referredBy.cardNumber",
+          "databaseName": "referrer_card",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "12",
+          "references": {
+            "entity": "Member",
+            "column": "card_number",
+            "relation": "referredBy"
+          }
+        },
+        {
+          "propertyPath": "contact.phone",
+          "databaseName": "contact_phone",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "20"
+        },
+        {
+          "propertyPath": "contact.city",
+          "databaseName": "contact_city",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "80"
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "homeLibrary",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "home_library_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "referredBy",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "referrer_card",
+              "referencedColumn": "card_number"
+            }
+          ]
+        },
+        {
+          "propertyName": "loans",
+          "kind": "one-to-many",
+          "target": "Loan",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "member"
+        },
+        {
+          "propertyName": "preference",
+          "kind": "one-to-one",
+          "target": "MemberPreference",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "member"
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "UQ_f6c0d45d8df2270957df8e6e45a",
+          "columns": [
+            "card_number"
+          ]
+        },
+        {
+          "name": "UQ_2714af51e3f7dd42cf66eeb08d6",
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "softDeleteColumn": "deleted_at"
+    },
+    {
+      "name": "MemberPreference",
+      "tableName": "member_preferences",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "newsletter",
+          "databaseName": "newsletter",
+          "type": "boolean",
+          "nullable": false,
+          "primary": false,
+          "default": "true"
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "unique": true,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        },
+        {
+          "propertyPath": "preferredLibrary.id",
+          "databaseName": "preferred_library_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "preferredLibrary"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "member",
+          "kind": "one-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "preference",
+          "onDelete": "CASCADE"
+        },
+        {
+          "propertyName": "preferredLibrary",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "preferred_library_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "REL_e96226ef8bcc4a41f4db4f9d99",
+          "columns": [
+            "member_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "tableName": "payments",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "amount",
+          "databaseName": "amount",
+          "type": "numeric",
+          "nullable": false,
+          "primary": false,
+          "precision": 10,
+          "scale": 2
+        },
+        {
+          "propertyPath": "method",
+          "databaseName": "method",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "cash",
+            "card",
+            "online"
+          ]
+        },
+        {
+          "propertyPath": "paidAt",
+          "databaseName": "paid_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        },
+        {
+          "propertyPath": "fine.id",
+          "databaseName": "fine_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Fine",
+            "column": "id",
+            "relation": "fine"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "member",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "fine",
+          "kind": "many-to-one",
+          "target": "Fine",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "fine_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Program",
+      "tableName": "programs",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "title",
+          "databaseName": "title",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "startsAt",
+          "databaseName": "starts_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "scheduled",
+            "done",
+            "cancelled"
+          ],
+          "default": "scheduled"
+        },
+        {
+          "propertyPath": "materialsFee",
+          "databaseName": "materials_fee",
+          "type": "numeric",
+          "nullable": true,
+          "primary": false,
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "propertyPath": "kind",
+          "databaseName": "kind",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "20"
+        },
+        {
+          "propertyPath": "createdBy.id",
+          "databaseName": "created_by_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "createdBy"
+          }
+        },
+        {
+          "propertyPath": "host.id",
+          "databaseName": "host_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "host"
+          }
+        },
+        {
+          "propertyPath": "partner.id",
+          "databaseName": "partner_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "partner"
+          }
+        },
+        {
+          "propertyPath": "currentBook.id",
+          "databaseName": "current_book_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "currentBook"
+          }
+        },
+        {
+          "propertyPath": "speaker.id",
+          "databaseName": "speaker_id",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Author",
+            "column": "id",
+            "relation": "speaker"
+          }
+        },
+        {
+          "propertyPath": "venue.room",
+          "databaseName": "room",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "40"
+        },
+        {
+          "propertyPath": "venue.seats",
+          "databaseName": "seats",
+          "type": "smallint",
+          "nullable": true,
+          "primary": false
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "createdBy",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "created_by_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "host",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "host_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "partner",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "partner_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "registrations",
+          "kind": "one-to-many",
+          "target": "Registration",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "program_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "program"
+        },
+        {
+          "propertyName": "currentBook",
+          "kind": "many-to-one",
+          "target": "Book",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "current_book_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "speaker",
+          "kind": "many-to-one",
+          "target": "Author",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "speaker_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": [],
+      "inheritance": {
+        "pattern": "STI",
+        "discriminatorColumn": "kind",
+        "discriminatorValue": "Program"
+      }
+    },
+    {
+      "name": "Publisher",
+      "tableName": "publishers",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "name",
+          "databaseName": "name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "country",
+          "databaseName": "country",
+          "type": "character varying",
+          "nullable": true,
+          "primary": false,
+          "length": "2",
+          "comment": "ISO 3166-1 alpha-2"
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "books",
+          "kind": "one-to-many",
+          "target": "Book",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "publisher_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "publisher"
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "ReadingClub",
+      "tableName": "programs",
+      "tableType": "entity-child",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "title",
+          "databaseName": "title",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "startsAt",
+          "databaseName": "starts_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "scheduled",
+            "done",
+            "cancelled"
+          ],
+          "default": "scheduled"
+        },
+        {
+          "propertyPath": "kind",
+          "databaseName": "kind",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "20"
+        },
+        {
+          "propertyPath": "createdBy.id",
+          "databaseName": "created_by_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "createdBy"
+          }
+        },
+        {
+          "propertyPath": "host.id",
+          "databaseName": "host_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "host"
+          }
+        },
+        {
+          "propertyPath": "partner.id",
+          "databaseName": "partner_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "partner"
+          }
+        },
+        {
+          "propertyPath": "currentBook.id",
+          "databaseName": "current_book_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "currentBook"
+          }
+        },
+        {
+          "propertyPath": "speaker.id",
+          "databaseName": "speaker_id",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Author",
+            "column": "id",
+            "relation": "speaker"
+          }
+        },
+        {
+          "propertyPath": "venue.room",
+          "databaseName": "room",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "40"
+        },
+        {
+          "propertyPath": "venue.seats",
+          "databaseName": "seats",
+          "type": "smallint",
+          "nullable": false,
+          "primary": false
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "createdBy",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "created_by_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "host",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "host_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "partner",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "partner_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "registrations",
+          "kind": "one-to-many",
+          "target": "Registration",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "program_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "program"
+        },
+        {
+          "propertyName": "currentBook",
+          "kind": "many-to-one",
+          "target": "Book",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "current_book_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": [],
+      "inheritance": {
+        "pattern": "STI",
+        "parent": "Program",
+        "discriminatorColumn": "kind",
+        "discriminatorValue": "club"
+      }
+    },
+    {
+      "name": "Registration",
+      "tableName": "program_registrations",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "booked",
+            "waitlisted",
+            "attended",
+            "no_show",
+            "cancelled"
+          ],
+          "default": "booked"
+        },
+        {
+          "propertyPath": "registeredAt",
+          "databaseName": "registered_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "program.id",
+          "databaseName": "program_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Program",
+            "column": "id",
+            "relation": "program"
+          }
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "program",
+          "kind": "many-to-one",
+          "target": "Program",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "program_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "registrations"
+        },
+        {
+          "propertyName": "member",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "UQ_71b101fcb6696231ce3818e030c",
+          "columns": [
+            "program_id",
+            "member_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reservation",
+      "tableName": "reservations",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "waiting",
+            "ready",
+            "collected",
+            "cancelled"
+          ],
+          "default": "waiting"
+        },
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        },
+        {
+          "propertyPath": "book.id",
+          "databaseName": "book_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "book"
+          }
+        },
+        {
+          "propertyPath": "pickupLibrary.id",
+          "databaseName": "pickup_library_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "pickupLibrary"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "member",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "book",
+          "kind": "many-to-one",
+          "target": "Book",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "book_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "pickupLibrary",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "pickup_library_id",
+              "referencedColumn": "id"
+            }
+          ]
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Review",
+      "tableName": "reviews",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "rating",
+          "databaseName": "rating",
+          "type": "smallint",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "body",
+          "databaseName": "body",
+          "type": "text",
+          "nullable": true,
+          "primary": false
+        },
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "deletedAt",
+          "databaseName": "deleted_at",
+          "type": "timestamp without time zone",
+          "nullable": true,
+          "primary": false,
+          "special": "deleteDate"
+        },
+        {
+          "propertyPath": "member.id",
+          "databaseName": "member_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Member",
+            "column": "id",
+            "relation": "member"
+          }
+        },
+        {
+          "propertyPath": "book.id",
+          "databaseName": "book_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "book"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "member",
+          "kind": "many-to-one",
+          "target": "Member",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "member_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "book",
+          "kind": "many-to-one",
+          "target": "Book",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "book_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "reviews"
+        }
+      ],
+      "indices": [],
+      "uniques": [
+        {
+          "name": "UQ_7565b13fb8f158bd8fb98c2b0b7",
+          "columns": [
+            "member_id",
+            "book_id"
+          ]
+        }
+      ],
+      "softDeleteColumn": "deleted_at"
+    },
+    {
+      "name": "Shelf",
+      "tableName": "shelves",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "library_id",
+        "code"
+      ],
+      "columns": [
+        {
+          "propertyPath": "libraryId",
+          "databaseName": "library_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "library"
+          }
+        },
+        {
+          "propertyPath": "code",
+          "databaseName": "code",
+          "type": "character varying",
+          "nullable": false,
+          "primary": true,
+          "length": "16"
+        },
+        {
+          "propertyPath": "floor",
+          "databaseName": "floor",
+          "type": "smallint",
+          "nullable": false,
+          "primary": false,
+          "default": "0"
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "library",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "shelves",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Staff",
+      "tableName": "staff",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "fullName",
+          "databaseName": "full_name",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "role",
+          "databaseName": "role",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "librarian",
+            "assistant",
+            "manager"
+          ]
+        },
+        {
+          "propertyPath": "library.id",
+          "databaseName": "library_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "library"
+          }
+        },
+        {
+          "propertyPath": "manager.id",
+          "databaseName": "manager_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "manager"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "library",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "library_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "staff"
+        },
+        {
+          "propertyName": "manager",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "manager_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "reports"
+        },
+        {
+          "propertyName": "reports",
+          "kind": "one-to-many",
+          "target": "Staff",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "manager_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "manager"
+        }
+      ],
+      "indices": [],
+      "uniques": []
+    },
+    {
+      "name": "Subject",
+      "tableName": "subjects",
+      "tableType": "regular",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "label",
+          "databaseName": "label",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "80"
+        },
+        {
+          "propertyPath": "parent.id",
+          "databaseName": "parent_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Subject",
+            "column": "id",
+            "relation": "parent"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "parent",
+          "kind": "many-to-one",
+          "target": "Subject",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "parent_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "children"
+        },
+        {
+          "propertyName": "children",
+          "kind": "one-to-many",
+          "target": "Subject",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "parent_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "parent"
+        }
+      ],
+      "indices": [],
+      "uniques": [],
+      "tree": "closure-table",
+      "closureTable": {
+        "table": "subjects_closure",
+        "ancestorColumns": [
+          {
+            "column": "id_ancestor",
+            "referencedColumn": "id"
+          }
+        ],
+        "descendantColumns": [
+          {
+            "column": "id_descendant",
+            "referencedColumn": "id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "subjects_closure",
+      "tableName": "subjects_closure",
+      "tableType": "closure-junction",
+      "isJunction": true,
+      "primaryKey": [
+        "id_ancestor",
+        "id_descendant"
+      ],
+      "columns": [
+        {
+          "propertyPath": "id_ancestor",
+          "databaseName": "id_ancestor",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Subject",
+            "column": "id",
+            "relation": "ancestor"
+          }
+        },
+        {
+          "propertyPath": "id_descendant",
+          "databaseName": "id_descendant",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "references": {
+            "entity": "Subject",
+            "column": "id",
+            "relation": "descendant"
+          }
+        }
+      ],
+      "relations": [],
+      "indices": [
+        {
+          "name": "IDX_66f8e6d2c8e386c936487262d1",
+          "columns": [
+            "id_ancestor"
+          ],
+          "unique": false
+        },
+        {
+          "name": "IDX_197a2e8f0f7789c9bfe32b3c08",
+          "columns": [
+            "id_descendant"
+          ],
+          "unique": false
+        }
+      ],
+      "uniques": []
+    },
+    {
+      "name": "Workshop",
+      "tableName": "programs",
+      "tableType": "entity-child",
+      "isJunction": false,
+      "primaryKey": [
+        "id"
+      ],
+      "columns": [
+        {
+          "propertyPath": "createdAt",
+          "databaseName": "created_at",
+          "type": "timestamp without time zone",
+          "nullable": false,
+          "primary": false,
+          "default": "now()",
+          "special": "createDate"
+        },
+        {
+          "propertyPath": "id",
+          "databaseName": "id",
+          "type": "integer",
+          "nullable": false,
+          "primary": true,
+          "generated": "increment"
+        },
+        {
+          "propertyPath": "title",
+          "databaseName": "title",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "160"
+        },
+        {
+          "propertyPath": "startsAt",
+          "databaseName": "starts_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "primary": false
+        },
+        {
+          "propertyPath": "status",
+          "databaseName": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "enum": [
+            "scheduled",
+            "done",
+            "cancelled"
+          ],
+          "default": "scheduled"
+        },
+        {
+          "propertyPath": "materialsFee",
+          "databaseName": "materials_fee",
+          "type": "numeric",
+          "nullable": true,
+          "primary": false,
+          "precision": 8,
+          "scale": 2
+        },
+        {
+          "propertyPath": "kind",
+          "databaseName": "kind",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "20"
+        },
+        {
+          "propertyPath": "createdBy.id",
+          "databaseName": "created_by_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Staff",
+            "column": "id",
+            "relation": "createdBy"
+          }
+        },
+        {
+          "propertyPath": "host.id",
+          "databaseName": "host_id",
+          "type": "integer",
+          "nullable": false,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "host"
+          }
+        },
+        {
+          "propertyPath": "partner.id",
+          "databaseName": "partner_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Library",
+            "column": "id",
+            "relation": "partner"
+          }
+        },
+        {
+          "propertyPath": "currentBook.id",
+          "databaseName": "current_book_id",
+          "type": "integer",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Book",
+            "column": "id",
+            "relation": "currentBook"
+          }
+        },
+        {
+          "propertyPath": "speaker.id",
+          "databaseName": "speaker_id",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "references": {
+            "entity": "Author",
+            "column": "id",
+            "relation": "speaker"
+          }
+        },
+        {
+          "propertyPath": "venue.room",
+          "databaseName": "room",
+          "type": "character varying",
+          "nullable": false,
+          "primary": false,
+          "length": "40"
+        },
+        {
+          "propertyPath": "venue.seats",
+          "databaseName": "seats",
+          "type": "smallint",
+          "nullable": false,
+          "primary": false
+        }
+      ],
+      "relations": [
+        {
+          "propertyName": "createdBy",
+          "kind": "many-to-one",
+          "target": "Staff",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "created_by_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "host",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": false,
+          "joinColumns": [
+            {
+              "column": "host_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "partner",
+          "kind": "many-to-one",
+          "target": "Library",
+          "owner": true,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "partner_id",
+              "referencedColumn": "id"
+            }
+          ]
+        },
+        {
+          "propertyName": "registrations",
+          "kind": "one-to-many",
+          "target": "Registration",
+          "owner": false,
+          "nullable": true,
+          "joinColumns": [
+            {
+              "column": "program_id",
+              "referencedColumn": "id"
+            }
+          ],
+          "inverseProperty": "program"
+        }
+      ],
+      "indices": [],
+      "uniques": [],
+      "inheritance": {
+        "pattern": "STI",
+        "parent": "Program",
+        "discriminatorColumn": "kind",
+        "discriminatorValue": "Workshop"
+      }
+    }
+  ]
+}
